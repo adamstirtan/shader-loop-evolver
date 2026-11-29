@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shader Loop Evolver</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Shader Loop Evolver</h1>
+      <p>Interactive evolution for seamless abstract shader loops. Pick parents, breed a generation, keep what looks cool.</p>
+    </div>
+    <div class="stats">
+      <span id="generation">Generation 0</span>
+      <span id="selectedCount">0 parents selected</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="previewCard" aria-label="Selected shader preview">
+      <canvas id="preview" width="960" height="540"></canvas>
+      <div class="previewMeta">
+        <div>
+          <h2 id="previewTitle">Preview</h2>
+          <p id="genomeText"></p>
+        </div>
+        <div class="buttons">
+          <button id="breed" type="button" disabled>Breed next generation</button>
+          <button id="wild" type="button">Break boredom</button>
+          <button id="reset" type="button">New population</button>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Mutation <input id="mutation" type="range" min="0" max="0.5" step="0.01" value="0.14" /></label>
+        <label>Aspect
+          <select id="aspect">
+            <option value="16:9">16:9 landscape</option>
+            <option value="9:16">9:16 Instagram</option>
+            <option value="1:1">1:1 square</option>
+          </select>
+        </label>
+        <button id="savePng" type="button">Save PNG</button>
+        <button id="record" type="button">Record 6s WebM</button>
+        <button id="copyGenome" type="button">Copy genome</button>
+      </div>
+      <p id="status" class="status">Select one or more loops as parents.</p>
+    </section>
+
+    <section aria-label="Population">
+      <div id="population" class="population"></div>
+    </section>
+  </main>
+
+  <canvas id="thumbGl" width="320" height="180" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>

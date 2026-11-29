@@ -1,0 +1,35 @@
+:root { color-scheme: dark; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #05060f; color: #f4f6ff; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top left, #1b2350 0, #05060f 42rem); }
+header { display: flex; justify-content: space-between; gap: 24px; align-items: end; padding: 28px clamp(16px, 4vw, 44px) 14px; }
+h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 56px); letter-spacing: -.04em; }
+h2 { margin: 0 0 6px; font-size: 20px; }
+p { color: rgba(244,246,255,.76); line-height: 1.45; }
+header p { max-width: 720px; margin: 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.stats span { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); border-radius: 999px; padding: 8px 12px; font-size: 14px; }
+main { display: grid; grid-template-columns: minmax(340px, 1.05fr) minmax(360px, 1.25fr); gap: 18px; padding: 14px clamp(16px, 4vw, 44px) 34px; align-items: start; }
+.previewCard { position: sticky; top: 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 26px; padding: 14px; background: rgba(7,10,28,.72); backdrop-filter: blur(18px); box-shadow: 0 24px 80px rgba(0,0,0,.34); }
+#preview { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 18px; background: #02030a; }
+#preview.portrait { aspect-ratio: 9 / 16; max-height: 68vh; margin: 0 auto; width: auto; max-width: 100%; }
+#preview.square { aspect-ratio: 1 / 1; max-height: 68vh; margin: 0 auto; width: auto; max-width: 100%; }
+.previewMeta { display: block; margin-top: 14px; }
+.previewMeta .buttons { margin-top: 12px; }
+#genomeText { margin: 0; font-size: 13px; word-break: break-word; }
+.buttons, .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.controls { align-items: center; margin-top: 12px; }
+label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(244,246,255,.82); }
+button, select { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.09); color: white; border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+button:hover:not(:disabled), select:hover { background: rgba(255,255,255,.16); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input[type="range"] { accent-color: #8be9ff; }
+.status { margin: 12px 0 0; font-size: 14px; }
+.population { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.card { text-align: left; padding: 8px; border-radius: 20px; background: rgba(7,10,28,.72); }
+.card canvas { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 14px; background: #02030a; }
+.card strong { display: block; margin: 9px 4px 2px; font-size: 14px; }
+.card span { display: block; margin: 0 4px 5px; color: rgba(244,246,255,.66); font-size: 12px; line-height: 1.35; }
+.card.selected { outline: 3px solid #8be9ff; background: rgba(18,38,70,.82); }
+.card.previewing { border-color: rgba(255,255,255,.55); }
+@media (max-width: 980px) { main { grid-template-columns: 1fr; } .previewCard { position: static; } header { align-items: start; flex-direction: column; } .stats { justify-content: flex-start; } }
+@media (max-width: 640px) { .population { grid-template-columns: repeat(2, minmax(0, 1fr)); } .previewMeta { flex-direction: column; } }
