@@ -28,6 +28,10 @@ uniform float u_edge;
 uniform float u_vignette;
 uniform float u_grain;
 uniform float u_symmetry;
+uniform float u_palettePreset;
+uniform vec3 u_customA;
+uniform vec3 u_customB;
+uniform vec3 u_customC;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 vec2 hash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
@@ -65,10 +69,21 @@ vec2 coordTransform(vec2 p, float t) {
   return vec2(atan(p.y, p.x) * 1.2, length(p) * 2.0);
 }
 vec3 palette(float t) {
+  float x = fract(t + u_paletteShift);
+  if (u_palettePreset > 6.5) {
+    vec3 ab = mix(u_customA, u_customB, smoothstep(0.0, 0.55, x));
+    return mix(ab, u_customC, smoothstep(0.45, 1.0, x));
+  }
   vec3 a = vec3(0.52, 0.48, 0.55);
   vec3 b = vec3(0.48, 0.50, 0.48) * (0.55 + u_paletteRange);
-  vec3 d = vec3(u_paletteShift, 0.18 + u_paletteShift * 0.35, 0.42 + u_paletteShift * 0.2);
-  return a + b * cos(6.28318 * (t + d));
+  vec3 d = vec3(0.0, 0.18, 0.42);
+  if (u_palettePreset > 0.5 && u_palettePreset < 1.5) { d = vec3(0.55, 0.42, 0.18); }
+  else if (u_palettePreset > 1.5 && u_palettePreset < 2.5) { d = vec3(0.0, 0.28, 0.58); }
+  else if (u_palettePreset > 2.5 && u_palettePreset < 3.5) { d = vec3(0.72, 0.05, 0.35); }
+  else if (u_palettePreset > 3.5 && u_palettePreset < 4.5) { d = vec3(0.22, 0.62, 0.05); }
+  else if (u_palettePreset > 4.5 && u_palettePreset < 5.5) { a = vec3(0.72, 0.68, 0.74); b *= 0.55; d = vec3(0.1, 0.32, 0.55); }
+  else if (u_palettePreset > 5.5) { a = vec3(0.55); b = vec3(0.45); d = vec3(0.0); }
+  return a + b * cos(6.28318 * (x + d));
 }
 float voronoi(vec2 p, float t) {
   vec2 ip = floor(p); vec2 fp = fract(p);
@@ -166,7 +181,7 @@ function makeRenderer(canvas) {
   const pos = gl.getAttribLocation(program, 'a_position');
   gl.enableVertexAttribArray(pos);
   gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
-  const names = ['u_resolution','u_time','u_pattern','u_coord','u_density','u_scale','u_warp','u_noiseAmt','u_twist','u_contrast','u_glow','u_paletteShift','u_paletteRange','u_seed','u_edge','u_vignette','u_grain','u_symmetry'];
+  const names = ['u_resolution','u_time','u_pattern','u_coord','u_density','u_scale','u_warp','u_noiseAmt','u_twist','u_contrast','u_glow','u_paletteShift','u_paletteRange','u_seed','u_edge','u_vignette','u_grain','u_symmetry','u_palettePreset','u_customA','u_customB','u_customC'];
   const uniforms = Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]));
   return {
     draw(genome, time) {
@@ -190,12 +205,20 @@ function makeRenderer(canvas) {
       gl.uniform1f(uniforms.u_vignette, g.vignette);
       gl.uniform1f(uniforms.u_grain, g.grain);
       gl.uniform1f(uniforms.u_symmetry, g.symmetry);
+      gl.uniform1f(uniforms.u_palettePreset, Number(palettePresetInput.value));
+      gl.uniform3fv(uniforms.u_customA, hexToRgb(customAInput.value));
+      gl.uniform3fv(uniforms.u_customB, hexToRgb(customBInput.value));
+      gl.uniform3fv(uniforms.u_customC, hexToRgb(customCInput.value));
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
   };
 }
 
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
 function randomGenome() { return Array.from({ length: GENE_COUNT }, () => Math.random()); }
 function decode(genome) {
   const g = genome.map(clamp01);
@@ -228,7 +251,7 @@ function genomeCode(genome) { return genome.map(v => v.toFixed(3)).join(','); }
 function mutate(genome, rate, wildBoost = 0) {
   return genome.map((v, i) => {
     const discrete = i === 0 || i === 1;
-    const chance = discrete ? rate * 0.45 + wildBoost : rate + wildBoost;
+    const chance = discrete ? rate * 0.85 + wildBoost : rate + wildBoost;
     if (Math.random() > chance) return v;
     if (discrete && Math.random() < 0.5) return Math.random();
     return clamp01(v + (Math.random() * 2 - 1) * (0.18 + wildBoost * 0.7));
@@ -261,6 +284,10 @@ const previewTitle = document.getElementById('previewTitle');
 const genomeText = document.getElementById('genomeText');
 const mutationInput = document.getElementById('mutation');
 const aspectSelect = document.getElementById('aspect');
+const palettePresetInput = document.getElementById('palettePreset');
+const customAInput = document.getElementById('customA');
+const customBInput = document.getElementById('customB');
+const customCInput = document.getElementById('customC');
 
 let population = [];
 let selected = new Set();
@@ -270,17 +297,55 @@ let start = performance.now();
 let thumbCursor = 0;
 let cardCanvases = [];
 
-function seededPopulation() {
-  const seeds = [];
-  for (let pattern = 0; pattern < PATTERNS.length; pattern++) {
-    for (let coord = 0; coord < 2; coord++) {
-      const g = randomGenome();
-      g[0] = (pattern + 0.5) / PATTERNS.length;
-      g[1] = ((pattern + coord) % COORDS.length + 0.5) / COORDS.length;
-      seeds.push(g);
-    }
+function shuffled(values) {
+  const copy = [...values];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return seeds.slice(0, POPULATION_SIZE);
+  return copy;
+}
+function seededPopulation() {
+  const patterns = shuffled([...Array(PATTERNS.length).keys(), ...Array(PATTERNS.length).keys()]);
+  const coords = shuffled(Array.from({ length: POPULATION_SIZE }, (_, i) => i % COORDS.length));
+  return patterns.map((pattern, i) => {
+    const g = randomGenome();
+    g[0] = (pattern + 0.5) / PATTERNS.length;
+    g[1] = (coords[i] + 0.5) / COORDS.length;
+    g[9] = (i / POPULATION_SIZE + Math.random() * 0.08) % 1;
+    return g;
+  });
+}
+function genomeDistance(a, b) {
+  let total = 0;
+  for (let i = 0; i < GENE_COUNT; i++) {
+    const weight = i === 0 || i === 1 ? 2.4 : 1;
+    total += Math.abs(a[i] - b[i]) * weight;
+  }
+  return total / (GENE_COUNT + 2.8);
+}
+function countBy(pop, key) {
+  const counts = new Map();
+  pop.forEach(genome => {
+    const value = decode(genome)[key];
+    counts.set(value, (counts.get(value) || 0) + 1);
+  });
+  return counts;
+}
+function tooSimilar(candidate, pop) {
+  return pop.some(genome => genomeDistance(candidate, genome) < 0.16);
+}
+function respectsQuotas(candidate, pop) {
+  const g = decode(candidate);
+  return (countBy(pop, 'pattern').get(g.pattern) || 0) < 4 && (countBy(pop, 'coord').get(g.coord) || 0) < 5;
+}
+function diverseCandidate(makeCandidate, pop, fallback) {
+  let candidate = makeCandidate();
+  for (let attempt = 0; attempt < 14; attempt++) {
+    if (!tooSimilar(candidate, pop) && respectsQuotas(candidate, pop)) return candidate;
+    candidate = mutate(candidate, 0.28, 0.08);
+  }
+  return fallback ? fallback() : candidate;
 }
 function renderPopulation() {
   populationEl.innerHTML = '';
@@ -333,25 +398,36 @@ function syncSelection() {
 function breed(wild = false) {
   const parents = [...selected].map(i => population[i]);
   if (!parents.length && !wild) return;
-  const rate = Number(mutationInput.value) + (wild ? 0.18 : 0);
+  const rate = Number(mutationInput.value) + (wild ? 0.2 : 0.05);
   const next = [];
-  if (parents.length) next.push(...parents.slice(0, 3).map(g => [...g]));
+  if (parents.length) next.push(...parents.slice(0, 2).map(g => [...g]));
   const parentPatterns = new Set(parents.map(g => decode(g).pattern));
+  const missingPatterns = PATTERNS.map((_, i) => i).filter(pattern => !parentPatterns.has(pattern));
+  shuffled(missingPatterns).slice(0, wild ? 4 : 3).forEach(pattern => {
+    if (next.length >= POPULATION_SIZE) return;
+    next.push(diverseCandidate(() => {
+      const immigrant = randomGenome();
+      immigrant[0] = (pattern + 0.5) / PATTERNS.length;
+      return immigrant;
+    }, next, randomGenome));
+  });
   while (next.length < POPULATION_SIZE) {
-    const immigrantChance = wild ? 0.35 : (parentPatterns.size <= 1 ? 0.18 : 0.08);
+    const immigrantChance = wild ? 0.32 : (parentPatterns.size <= 1 ? 0.24 : 0.14);
     if (!parents.length || Math.random() < immigrantChance) {
-      next.push(randomGenome());
+      next.push(diverseCandidate(randomGenome, next, randomGenome));
     } else {
-      const [a, b] = pickParents(parents);
-      next.push(mutate(crossover(a, b), rate, wild ? 0.12 : 0));
+      next.push(diverseCandidate(() => {
+        const [a, b] = pickParents(parents);
+        return mutate(crossover(a, b), rate, wild ? 0.14 : 0.04);
+      }, next, randomGenome));
     }
   }
-  population = next.slice(0, POPULATION_SIZE);
+  population = shuffled(next).slice(0, POPULATION_SIZE);
   selected = new Set();
   previewIndex = 0;
   generation += 1;
   renderPopulation();
-  statusEl.textContent = wild ? 'Wild generation bred. Pick the strange ones you like.' : 'New generation bred. Pick parents again.';
+  statusEl.textContent = wild ? 'Wild generation bred. Pick the strange ones you like.' : 'New generation bred with diversity guards. Pick parents again.';
 }
 function setAspect() {
   const value = aspectSelect.value;
@@ -379,6 +455,9 @@ document.getElementById('reset').addEventListener('click', () => {
   selected = new Set(); previewIndex = 0; generation = 0; renderPopulation();
 });
 aspectSelect.addEventListener('change', setAspect);
+[palettePresetInput, customAInput, customBInput, customCInput].forEach(input => {
+  input.addEventListener('input', () => drawAllThumbs((performance.now() - start) / 1000));
+});
 document.getElementById('savePng').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = previewCanvas.toDataURL('image/png');
