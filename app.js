@@ -357,7 +357,7 @@ function renderPopulation() {
     button.className = 'card';
     button.dataset.index = String(index);
     const canvas = document.createElement('canvas');
-    canvas.width = 320; canvas.height = 180;
+    canvas.width = 180; canvas.height = 320;
     const title = document.createElement('strong');
     title.textContent = `#${index + 1} ${label(genome)}`;
     const detail = document.createElement('span');

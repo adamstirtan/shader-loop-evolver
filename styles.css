@@ -24,9 +24,9 @@ button:hover:not(:disabled), select:hover { background: rgba(255,255,255,.16); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 input[type="range"] { accent-color: #8be9ff; }
 .status { margin: 12px 0 0; font-size: 14px; }
-.population { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.population { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .card { text-align: left; padding: 8px; border-radius: 20px; background: rgba(7,10,28,.72); }
-.card canvas { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 14px; background: #02030a; }
+.card canvas { width: 100%; aspect-ratio: 9 / 16; display: block; border-radius: 14px; background: #02030a; }
 .card strong { display: block; margin: 9px 4px 2px; font-size: 14px; }
 .card span { display: block; margin: 0 4px 5px; color: rgba(244,246,255,.66); font-size: 12px; line-height: 1.35; }
 .card.selected { outline: 3px solid #8be9ff; background: rgba(18,38,70,.82); }
