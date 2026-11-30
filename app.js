@@ -70,7 +70,7 @@ vec2 coordTransform(vec2 p, float t) {
 }
 vec3 palette(float t) {
   float x = fract(t + u_paletteShift);
-  if (u_palettePreset > 6.5) {
+  if (u_palettePreset > 7.5) {
     vec3 ab = mix(u_customA, u_customB, smoothstep(0.0, 0.55, x));
     return mix(ab, u_customC, smoothstep(0.45, 1.0, x));
   }
@@ -82,7 +82,8 @@ vec3 palette(float t) {
   else if (u_palettePreset > 2.5 && u_palettePreset < 3.5) { d = vec3(0.72, 0.05, 0.35); }
   else if (u_palettePreset > 3.5 && u_palettePreset < 4.5) { d = vec3(0.22, 0.62, 0.05); }
   else if (u_palettePreset > 4.5 && u_palettePreset < 5.5) { a = vec3(0.72, 0.68, 0.74); b *= 0.55; d = vec3(0.1, 0.32, 0.55); }
-  else if (u_palettePreset > 5.5) { a = vec3(0.55); b = vec3(0.45); d = vec3(0.0); }
+  else if (u_palettePreset > 5.5 && u_palettePreset < 6.5) { a = vec3(0.55); b = vec3(0.45); d = vec3(0.0); }
+  else if (u_palettePreset > 6.5) { a = vec3(0.42, 0.24, 0.58); b = vec3(0.52, 0.36, 0.48) * (0.7 + u_paletteRange * 0.5); d = vec3(0.78, 0.08, 0.46); }
   return a + b * cos(6.28318 * (x + d));
 }
 float voronoi(vec2 p, float t) {
