@@ -471,25 +471,27 @@ document.getElementById('copyGenome').addEventListener('click', async () => {
 });
 document.getElementById('record').addEventListener('click', () => {
   if (!previewCanvas.captureStream || !window.MediaRecorder) {
-    statusEl.textContent = 'WebM recording is not available in this browser.';
+    statusEl.textContent = 'Video recording is not available in this browser.';
     return;
   }
+  const mimeType = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type)) || '';
+  const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
   const stream = previewCanvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
   const chunks = [];
   recorder.ondataavailable = event => chunks.push(event.data);
   recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: 'video/webm' });
+    const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `shader-loop-gen${generation}-${previewIndex + 1}.webm`;
+    a.download = `shader-loop-gen${generation}-${previewIndex + 1}-15s.${extension}`;
     a.click();
     URL.revokeObjectURL(a.href);
-    statusEl.textContent = 'WebM saved. Add your song in your editor or Instagram.';
+    statusEl.textContent = '15-second video saved. Add your song in your editor or Instagram.';
   };
   recorder.start();
-  statusEl.textContent = 'Recording 6 seconds...';
-  setTimeout(() => recorder.stop(), 6000);
+  statusEl.textContent = 'Recording 15 seconds...';
+  setTimeout(() => recorder.stop(), 15000);
 });
 
 population = seededPopulation();
